@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     @field_validator("model_path", "upload_directory", mode="after")
     @classmethod
     def resolve_project_path(cls, value: Path) -> Path:
+        """Resolve relative settings paths from the project root."""
         if value.is_absolute():
             return value
 
@@ -42,4 +43,5 @@ class Settings(BaseSettings):
 # application reads the configuration once per process.
 @lru_cache
 def get_settings() -> Settings:
+    """Load settings from the environment and cache them for this process."""
     return Settings()

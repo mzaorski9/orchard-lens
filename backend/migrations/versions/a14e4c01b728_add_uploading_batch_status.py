@@ -33,6 +33,7 @@ NEW_STATUSES = (
 
 
 def upgrade() -> None:
+    """Allow new batches to start in the uploading state."""
     op.drop_constraint("batch_status", "batches", type_="check")
     op.create_check_constraint(
         "batch_status",
@@ -43,6 +44,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    """Move uploading batches to queued and restore the old status rules."""
     op.execute(
         sa.text("UPDATE batches SET status = 'queued' WHERE status = 'uploading'")
     )

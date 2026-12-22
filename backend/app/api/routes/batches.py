@@ -68,6 +68,7 @@ ImageStorage = Annotated[
     status_code=status.HTTP_201_CREATED,
 )
 def create_batch_route(session: DatabaseSession) -> BatchResponse:
+    """Create an empty batch before the browser starts uploading files."""
     settings = get_settings()
     batch = create_batch(
         session=session,
@@ -93,6 +94,7 @@ def upload_images_route(
     session: DatabaseSession,       # dependency injection
     storage: ImageStorage,          #
 ) -> ImageUploadResponse:
+    """Accept a group of photos and return the IDs assigned to them."""
     settings = get_settings()
 
     try:
@@ -149,6 +151,7 @@ def complete_batch_route(
     batch_id: UUID,
     session: DatabaseSession,
 ) -> BatchResponse:
+    """Close the batch to uploads and queue its images for YOLO."""
     try:
         batch = complete_batch(session, batch_id)
     except BatchNotFoundError as error:
@@ -180,6 +183,7 @@ def complete_batch_route(
     status_code=status.HTTP_200_OK,
 )
 def get_demo_batch_route(session: DatabaseSession) -> BatchResponse:
+    """Return the seeded sample batch or report that it is unavailable."""
     try:
         batch = get_batch(session, DEMO_BATCH_ID)
     except BatchNotFoundError as error:
@@ -200,7 +204,7 @@ def get_batch_route(
     batch_id: UUID,
     session: DatabaseSession,
 ) -> BatchResponse:
-    ''' General batch status '''
+    """Return the current batch status and processing counts."""
 
     try:
         batch = get_batch(session, batch_id)
@@ -222,6 +226,7 @@ def compare_images_route(
     settings: Annotated[Settings, Depends(get_settings)],
     storage: ImageStorage,
 ) -> CompareImagesResponse:
+    """Validate the selected photos and ask the vision model to compare them."""
     photos: list[ComparisonPhoto] = []
     print("Requestt: ", request.model_dump())
     for image_id in request.image_ids:

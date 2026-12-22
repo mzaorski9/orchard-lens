@@ -27,6 +27,7 @@ class ProcessingContext:
 
 
 def _claim_image(session: Session, image_id: UUID) -> ProcessingContext | None:
+    """Mark a queued image as processing and collect the settings needed for inference."""
     image = session.scalar(
         select(Image).where(Image.id == image_id).with_for_update()
     ) # SELECT ... FOR UPDATE; row lock mechanism
@@ -60,6 +61,7 @@ def _claim_image(session: Session, image_id: UUID) -> ProcessingContext | None:
 
 
 def _update_batch_progress(session: Session, batch_id: UUID) -> None:
+    """Recount completed and failed images and set the batch status."""
     batch = session.scalar(
         select(Batch).where(Batch.id == batch_id).with_for_update()
     )
@@ -102,6 +104,7 @@ def _store_prediction(
     context: ProcessingContext,
     prediction: ImagePrediction,
 ) -> None:
+    """Save the new boxes and apple count, then update the batch progress."""
     image = session.scalar(
         select(Image).where(Image.id == context.image_id).with_for_update()
     )
@@ -145,6 +148,7 @@ def _reset_for_retry(
     context: ProcessingContext,
     error: Exception,
 ) -> None:
+    """Put an image back in the queue after an error that can be retried."""
     image = session.get(Image, context.image_id)
 
     if image is None:
@@ -160,6 +164,7 @@ def _store_failure(
     context: ProcessingContext,
     error: Exception,
 ) -> None:
+    """Save the final error for an image and update the batch progress."""
     image = session.scalar(
         select(Image).where(Image.id == context.image_id).with_for_update()
     )
@@ -195,6 +200,7 @@ def process_image(self: Task, image_id: str) -> dict[str, str | int]:
     # Update batch progress
     # Commit and close session
 
+    """Process one queued image with YOLO and retry or record any failure."""
     parsed_image_id = UUID(image_id)
 
     with SessionFactory() as session:

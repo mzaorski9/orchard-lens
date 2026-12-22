@@ -18,6 +18,7 @@ class ImageNotFoundError(Exception):
 
 
 def list_batch_images(session: Session, batch_id: UUID) -> list[Image]:
+    """Return the image records that belong to a batch."""
     get_batch(session, batch_id)
 
     return list(
@@ -33,6 +34,7 @@ def batch_image_count_statement(
     batch_id: UUID,
     comparisons: dict[str, int],
 ) -> Select[tuple[Image]]:
+    """Build a query for completed batch photos that match the count filters."""
     statement = select(Image).where(
         Image.batch_id == batch_id,
         Image.status == ImageStatus.COMPLETED,
@@ -52,6 +54,7 @@ def search_batch_images_by_count(
 ) -> list[Image]:
 
     # fetch all images that meet concrete comparison: gt, lt, eq, etc
+    """Fetch completed batch photos that match the requested count and color filters."""
     statement = batch_image_count_statement(batch_id, comparisons)
 
     if color_filters:
@@ -78,6 +81,7 @@ def search_batch_images_by_count(
 
 
 def get_image(session: Session, image_id: UUID) -> Image:
+    """Fetch an image by ID or raise an error if it is missing."""
     image = session.get(Image, image_id)
 
     if image is None:
@@ -87,6 +91,7 @@ def get_image(session: Session, image_id: UUID) -> Image:
 
 
 def get_image_with_detections(session: Session, image_id: UUID) -> Image:
+    """Fetch an image and load its saved detection boxes."""
     image = session.scalar(
         select(Image)
         .where(Image.id == image_id)

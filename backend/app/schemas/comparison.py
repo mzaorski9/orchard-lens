@@ -18,6 +18,7 @@ class CompareImagesRequest(BaseModel):
     @field_validator("image_ids")
     @classmethod
     def validate_distinct_image_ids(cls, image_ids: list[UUID]) -> list[UUID]:
+        """Reject requests that select the same photo more than once."""
         if len(set(image_ids)) != len(image_ids):
             raise ValueError("Select distinct images.")
         return image_ids

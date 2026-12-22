@@ -43,6 +43,7 @@ def create_batch(
     *,
     batch_id: UUID | None = None,
 ) -> Batch:
+    """Save a new uploading batch with the inference settings its jobs will use."""
     batch = Batch(
         id=batch_id,
         status=BatchStatus.UPLOADING,
@@ -64,6 +65,7 @@ def create_batch(
 
 
 def get_batch(session: Session, batch_id: UUID) -> Batch:
+    """Fetch a batch by ID or raise an error if it is missing."""
     batch = session.get(Batch, batch_id)
 
     if batch is None:
@@ -73,6 +75,7 @@ def get_batch(session: Session, batch_id: UUID) -> Batch:
 
 
 def _get_batch_for_update(session: Session, batch_id: UUID) -> Batch:
+    """Lock the batch row while its upload or processing state changes."""
     batch = session.scalar(
         select(Batch).where(Batch.id == batch_id).with_for_update()
     )
@@ -90,6 +93,7 @@ def add_images(
     storage: LocalImageStorage,
     max_batch_images: int,
 ) -> list[Image]:
+    """Validate and store the uploaded files, then create their image records."""
     batch = _get_batch_for_update(session, batch_id)
 
     if batch.status != BatchStatus.UPLOADING:
@@ -150,6 +154,7 @@ def add_images(
 
 
 def complete_batch(session: Session, batch_id: UUID) -> Batch:
+    """Finalize uploads and mark the batch and images as queued for processing."""
     batch = _get_batch_for_update(session, batch_id)
 
     if batch.status == BatchStatus.QUEUED:
@@ -185,6 +190,7 @@ def complete_batch(session: Session, batch_id: UUID) -> Batch:
 
 
 def get_queued_image_ids(session: Session, batch_id: UUID) -> list[UUID]:
+    """List the IDs of images in the batch that are ready for a worker."""
     return list(
         session.scalars(
             select(Image.id).where(

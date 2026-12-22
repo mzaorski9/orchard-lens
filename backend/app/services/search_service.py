@@ -151,6 +151,7 @@ class SearchProviderError(Exception):
 
 
 def _parse_color_clause(clause: str) -> list[ColorCondition]:
+    """Parse a single color clause into presence or percentage filters."""
     for pattern in COLOR_PATTERNS:
         match = pattern.fullmatch(clause)
         if match is not None:
@@ -194,6 +195,7 @@ def _parse_color_clause(clause: str) -> list[ColorCondition]:
 
 
 def _parse_color_and_count_query(query: str) -> ParsedSearchQuery | None:
+    """Parse queries whose color and count clauses can all be recognized locally."""
     normalized = " ".join(query.casefold().split()).rstrip(" .!?;")
     criteria = PHOTO_QUERY_PREFIX.sub("", normalized, count=1).removeprefix("both ")
     clauses = re.split(r", (?:and )?| and ", criteria)
@@ -229,6 +231,7 @@ def _parse_color_and_count_query(query: str) -> ParsedSearchQuery | None:
     })
 
 def parse_search_query(query: str, settings: Settings) -> ParsedSearchQuery:
+    """Turn plain language into validated filters, calling Groq when local parsing falls back."""
     color_query = _parse_color_and_count_query(query)
 
     if color_query is not None: # color info parsed from query 

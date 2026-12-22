@@ -31,6 +31,7 @@ DEMO_IMAGE_FILENAMES = (
 
 
 def seed_demo_batch() -> None:
+    """Create or resume the sample batch and queue its photos for YOLO."""
     settings = get_settings()
 
     # Keep concurrent seed commands from uploading copies while the services commit.

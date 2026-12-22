@@ -1,4 +1,5 @@
 export class ApiError extends Error {
+  /** Keep the HTTP status alongside the API error message. */
   constructor(message, status) {
     super(message);
     this.name = "ApiError";
@@ -7,6 +8,7 @@ export class ApiError extends Error {
 }
 
 
+/** Send a request, read its JSON response, and report any API error. */
 async function request(path, options = {}) {
   const response = await fetch(path, options);
   const contentType = response.headers.get("content-type") ?? "";
@@ -26,11 +28,13 @@ async function request(path, options = {}) {
 }
 
 
+/** Check whether the API is responding. */
 export function checkHealth() {
   return request("/api/health");
 }
 
 
+/** Create a batch to receive the selected photos. */
 export function createBatch() {
   return request("/api/batches", {
     method: "POST",
@@ -38,6 +42,7 @@ export function createBatch() {
 }
 
 
+/** Send one group of files as multipart form data. */
 export function uploadBatchImages(batchId, files) {
   const formData = new FormData();
 
@@ -52,6 +57,7 @@ export function uploadBatchImages(batchId, files) {
 }
 
 
+/** Tell the API that the batch is ready for processing. */
 export function completeBatch(batchId) {
   return request(`/api/batches/${batchId}/complete`, {
     method: "POST",
@@ -59,21 +65,25 @@ export function completeBatch(batchId) {
 }
 
 
+/** Fetch the current status and progress of a batch. */
 export function getBatch(batchId) {
   return request(`/api/batches/${batchId}`);
 }
 
 
+/** Fetch the seeded sample batch. */
 export function getDemoBatch() {
   return request("/api/batches/demo");
 }
 
 
+/** Fetch the image summaries for a batch. */
 export function getBatchImages(batchId) {
   return request(`/api/batches/${batchId}/images`);
 }
 
 
+/** Submit the user's search text for parsing and filtering. */
 export function searchBatchImages(batchId, query, signal) {
   return request(`/api/batches/${batchId}/search`, {
     method: "POST",
@@ -84,6 +94,7 @@ export function searchBatchImages(batchId, query, signal) {
 }
 
 
+/** Poll for matches using the already parsed criteria. */
 export function getBatchSearchResults(batchId, result, signal) {
   const { batch_id, image_count, images, color_filter, color_analysis_pending, ...criteria } = result;
   return request(`/api/batches/${batchId}/search/results`, {
@@ -95,6 +106,7 @@ export function getBatchSearchResults(batchId, result, signal) {
 }
 
 
+/** Ask the API to compare the selected photos in order. */
 export function compareBatchImages(batchId, imageIds, question, signal) {
   return request(`/api/batches/${batchId}/compare`, {
     method: "POST",
@@ -105,6 +117,7 @@ export function compareBatchImages(batchId, imageIds, question, signal) {
 }
 
 
+/** Fetch one image with its detection boxes. */
 export function getImageDetail(imageId) {
   return request(`/api/images/${imageId}`);
 }

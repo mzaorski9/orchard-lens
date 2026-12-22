@@ -27,6 +27,7 @@ router = APIRouter(tags=["search"])
 
 
 def _parse_search_or_http_error(query: str, settings: Settings) -> ParsedSearchQuery:
+    """Parse the user's search and translate provider errors into API responses."""
     try:
         return parse_search_query(query, settings)
     except SearchNotConfiguredError as error:
@@ -46,6 +47,7 @@ def parse_search_route(
     request: ParseSearchRequest,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> ParsedSearchQuery:
+    """Return the interpreted search filters for a plain-language query."""
     return _parse_search_or_http_error(request.query, settings)
 
 
@@ -57,7 +59,7 @@ def search_batch_route(
     session: Annotated[Session, Depends(get_database_session)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> dict[str, object]:
-    """ Init search with query parsing """
+    """Parse a new search and return matches or queue the missing color analysis."""
 
     try:
         # Release the database connection before waiting for Groq.
@@ -80,7 +82,7 @@ def search_batch_results_route(
     response: Response,  # automatic response supplied by FastAPI (to provide status codes)
     session: Annotated[Session, Depends(get_database_session)],
 ) -> dict[str, object]:
-    """ Polling a pending query """
+    """Check an existing search using the filters that were already parsed."""
 
     return _search_results(batch_id, parsed_query, response, session, retry_failed=False)
 
@@ -93,6 +95,7 @@ def _search_results(
     *,
     retry_failed: bool,
 ) -> dict[str, object]:
+    """Apply the filters and report whether the results are waiting for CLIP."""
     comparisons = parsed_query.count_filters()
     # ParsedSearchQuery.color_filters as a list because query can contain more than one color condition, 
     # e.g: "green and red apples” means the photo must contain at least one green apple and at least one red apple 

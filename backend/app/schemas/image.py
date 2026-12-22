@@ -47,6 +47,7 @@ class ImageSummaryResponse(BaseModel):
     @computed_field
     @property
     def content_url(self) -> str:
+        """Build the API URL for fetching this image's original file."""
         return f"/api/images/{self.id}/content"
 
 

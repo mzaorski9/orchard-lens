@@ -19,6 +19,7 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
+    """Add inference settings to batches and create the detections table."""
     op.add_column(
         "batches",
         sa.Column("model_name", sa.String(length=255), server_default="best.pt", nullable=False),
@@ -94,6 +95,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    """Remove the detections table and the batch inference settings."""
     op.drop_index(op.f("ix_detections_image_id"), table_name="detections")
     op.drop_table("detections")
 

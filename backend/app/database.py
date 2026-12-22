@@ -20,5 +20,6 @@ SessionFactory = sessionmaker(
 
 
 def get_database_session() -> Iterator[Session]:
+    """Provide a database session to a FastAPI request and close it afterward."""
     with SessionFactory() as session:
         yield session

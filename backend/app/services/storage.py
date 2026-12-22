@@ -49,6 +49,7 @@ class LocalImageStorage:
     }
 
     def __init__(self, root: Path, max_file_size_bytes: int) -> None:
+        """Set the upload root and the maximum accepted file size."""
         self.root = root.resolve()
         self.max_file_size_bytes = max_file_size_bytes
 
@@ -58,6 +59,7 @@ class LocalImageStorage:
         image_id: UUID,
         upload: UploadFile,
     ) -> StoredImage:
+        """Validate an upload, save it to disk, and return its storage metadata."""
         batch_directory = self.root / "batches" / str(batch_id)
         batch_directory.mkdir(parents=True, exist_ok=True)
 
@@ -107,11 +109,13 @@ class LocalImageStorage:
             raise
 
     def delete(self, storage_key: str) -> None:
+        """Remove the file for a storage key if it exists."""
         path = self.resolve(storage_key)
 
         path.unlink(missing_ok=True)
 
     def resolve(self, storage_key: str) -> Path:
+        """Turn a storage key into a path under the upload root."""
         path = (self.root / storage_key).resolve()
 
         if not path.is_relative_to(self.root):
@@ -121,6 +125,7 @@ class LocalImageStorage:
 
     @staticmethod
     def _inspect(path: Path) -> tuple[str, int, int]:
+        """Check the saved image format and read its pixel dimensions."""
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("error", PillowImage.DecompressionBombWarning)
@@ -144,6 +149,7 @@ class LocalImageStorage:
 
 @lru_cache
 def get_image_storage() -> LocalImageStorage:
+    """Build local upload storage using the configured directory and file limit."""
     settings = get_settings()
 
     return LocalImageStorage(

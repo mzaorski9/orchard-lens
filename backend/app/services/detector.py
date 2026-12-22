@@ -21,6 +21,7 @@ class ImagePrediction:
 
     @property
     def apple_count(self) -> int:
+        """Count the detection boxes accepted for this prediction."""
         return len(self.detections)
 
 
@@ -32,6 +33,7 @@ class AppleDetector:
         nms_iou_threshold: float,
         image_size: int,
     ) -> None:
+        """Load the YOLO checkpoint and keep the settings for prediction."""
         if not model_path.is_file():
             raise FileNotFoundError(f"YOLO model was not found: {model_path}")
 
@@ -41,6 +43,7 @@ class AppleDetector:
         self.image_size = image_size
 
     def predict(self, image_path: Path) -> ImagePrediction:
+        """Run YOLO on one photo and return its valid normalized detection boxes."""
         results = self.model.predict(
             source=str(image_path),
             conf=self.confidence_threshold,
@@ -92,6 +95,7 @@ def get_detector(
     nms_iou_threshold: float,
     image_size: int,
 ) -> AppleDetector:
+    """Reuse a YOLO detector cached for the requested model and settings."""
     return AppleDetector(
         model_path=model_path,
         confidence_threshold=confidence_threshold,

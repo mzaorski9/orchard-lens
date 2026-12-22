@@ -15,6 +15,7 @@ app.include_router(api_router)
 
 @app.get("/api/health", tags=["system"])
 def health_check() -> dict[str, str]:
+    """Confirm that the API is responding."""
     return {"status": "ok"}
 
 
@@ -22,6 +23,7 @@ from anyio.to_thread import current_default_thread_limiter
 
 @app.get("/api/debug/thread-pool")
 async def debug_thread_pool():
+    """Report the API thread-pool capacity, busy slots, and waiting calls."""
     stats = current_default_thread_limiter().statistics()
     return {
         "busy": stats.borrowed_tokens,

@@ -13,6 +13,7 @@ from app.worker.celery_app import celery_app
 
 @celery_app.task(bind=True, max_retries=2, name="orchard_lens.process_image_colors")
 def process_image_colors(self: Task, image_id: str, reservation_token: str) -> None:
+    """Classify one reserved photo and save its color counts if the reservation is still valid."""
     claim = (
         Image.id == UUID(image_id),
         Image.status == ImageStatus.COMPLETED,

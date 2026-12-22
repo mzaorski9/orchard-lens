@@ -40,6 +40,7 @@ def list_batch_images_route(
     batch_id: UUID,
     session: DatabaseSession,
 ) -> dict[str, UUID | int | list[Image]]:
+    """Return the image summaries for a single batch."""
     try:
         images = list_batch_images(session, batch_id)
     except BatchNotFoundError as error:
@@ -64,6 +65,7 @@ def get_image_route(
     image_id: UUID,
     session: DatabaseSession,
 ) -> Image:
+    """Return an image and its saved detection boxes for the preview."""
     try:
         return get_image_with_detections(session, image_id)
     except ImageNotFoundError as error:
@@ -96,6 +98,7 @@ def get_image_content_route(
     session: DatabaseSession,
     storage: ImageStorage,
 ) -> FileResponse:
+    """Stream the original image file so the browser can display it."""
     try:
         image = get_image(session, image_id)
     except ImageNotFoundError as error:

@@ -1,3 +1,4 @@
+/** Render model text with bold spans and list bullets while treating HTML as text. */
 export function appendComparisonText(container, comparison) {
   const text = comparison.replace(/^[ \t]*[-*][ \t]+/gm, "• ");
 
@@ -14,6 +15,7 @@ export function appendComparisonText(container, comparison) {
 }
 
 
+/** Fetch the original photo and convert it to a data URL for offline use. */
 async function loadEmbeddedPhoto(photo) {
   const response = await fetch(photo.content_url);
   if (!response.ok) {
@@ -34,6 +36,7 @@ async function loadEmbeddedPhoto(photo) {
 }
 
 
+/** Download the comparison and its original photos in a standalone HTML file. */
 export async function downloadComparisonReport({ comparison, question, photos }) {
   const embeddedPhotos = await Promise.all(photos.map(loadEmbeddedPhoto));
   const report = document.implementation.createHTMLDocument("Orchard Lens comparison");

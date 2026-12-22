@@ -62,12 +62,13 @@ class ParsedSearchQuery(BaseModel):
     @computed_field
     @property
     def color_filter(self) -> ColorFilter | None:
-        """Retain the original response field for a single qualitative filter."""
+        """Expose the original response field when there is one qualitative color filter."""
         if len(self.color_filters) == 1 and isinstance(self.color_filters[0], ColorFilter):
             return self.color_filters[0]
         return None
 
     def count_filters(self) -> dict[str, int]:
+        """Collect the count operators and values present in the parsed search."""
         comparisons = {
             "gt": self.apple_count_gt,
             "gte": self.apple_count_gte,
@@ -80,6 +81,7 @@ class ParsedSearchQuery(BaseModel):
 
     @model_validator(mode="after")
     def validate_comparisons(self) -> Self:
+        """Check that the requested apple count comparisons can be combined."""
         comparisons = self.count_filters()
         if "gt" in comparisons and "gte" in comparisons:
             raise ValueError("Set at most one apple-count lower bound.")

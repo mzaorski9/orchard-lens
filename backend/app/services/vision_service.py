@@ -43,6 +43,7 @@ class VisionProviderError(Exception):
 
 
 def _image_data_url(path: Path) -> str:
+    """Encode a local image as a data URL for the vision request."""
     with Image.open(path) as source:
         image = ImageOps.exif_transpose(source).convert("RGB")
         image.thumbnail((1280, 1280), Image.Resampling.LANCZOS)
@@ -59,6 +60,7 @@ def compare_photos(
     question: str,
     settings: Settings,
 ) -> str:
+    """Send the selected photos and question to Groq and return the comparison text."""
     if not 2 <= len(photos) <= len(COMPARISON_PHOTO_LABELS):
         raise ValueError("Select two or three photos to compare.")
 

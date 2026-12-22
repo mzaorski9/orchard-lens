@@ -97,11 +97,13 @@ const state = {
 };
 
 
+/** Identify a selected file by its name, size, and last modified time. */
 function fileKey(file) {
   return `${file.name}:${file.size}:${file.lastModified}`;
 }
 
 
+/** Format a file size for display in the upload list. */
 function formatBytes(bytes) {
   if (bytes < 1024) {
     return `${bytes} B`;
@@ -115,6 +117,7 @@ function formatBytes(bytes) {
 }
 
 
+/** Split the selected files into groups for upload. */
 function chunkFiles(files, size) {
   const chunks = [];
 
@@ -126,6 +129,7 @@ function chunkFiles(files, size) {
 }
 
 
+/** Display a status message with optional warning styling. */
 function showMessage(element, message, { warning = false } = {}) {
   element.classList.toggle("results-message-warning", warning);
   element.textContent = message;
@@ -133,12 +137,14 @@ function showMessage(element, message, { warning = false } = {}) {
 }
 
 
+/** Hide the global success and error messages. */
 function clearMessages() {
   elements.errorMessage.hidden = true;
   elements.successMessage.hidden = true;
 }
 
 
+/** Show the API error or a fallback message in the page. */
 function showError(error) {
   const message = error instanceof ApiError
     ? `API error (${error.status}): ${error.message}`
@@ -148,6 +154,7 @@ function showError(error) {
 }
 
 
+/** Update the upload bar, progress text, and accessible value. */
 function setProgress(uploaded, total, label) {
   const percentage = total === 0 ? 0 : Math.round((uploaded / total) * 100);
 
@@ -158,6 +165,7 @@ function setProgress(uploaded, total, label) {
 }
 
 
+/** Draw the selected file list and each file's upload status. */
 function renderFiles() {
   elements.fileCount.textContent = `${state.files.length} / ${MAX_FILES}`;
   elements.fileList.replaceChildren();
@@ -196,6 +204,7 @@ function renderFiles() {
 }
 
 
+/** Display batch status, processing counts, and completed stages. */
 function renderBatch() {
   const batch = state.batch;
 
@@ -223,6 +232,7 @@ function renderBatch() {
 }
 
 
+/** Draw the image results and reset the comparison selection. */
 function renderResults(images) {
   resetComparison();
   elements.resultsBody.replaceChildren();
@@ -268,6 +278,7 @@ function renderResults(images) {
 }
 
 
+/** Cancel any running comparison and clear the answer and save controls. */
 function clearComparisonAnswer() {
   state.comparisonController?.abort();
   state.comparisonController = null;
@@ -280,6 +291,7 @@ function clearComparisonAnswer() {
 }
 
 
+/** Clear the comparison selection, form, and previews. */
 function resetComparison() {
   state.comparisonPhotos = [];
   clearComparisonAnswer();
@@ -290,6 +302,7 @@ function resetComparison() {
 }
 
 
+/** Add or remove a result photo from the comparison selection. */
 function toggleComparisonPhoto(image) {
   const selected = state.comparisonPhotos;
   const index = selected.findIndex((photo) => photo.id === image.id);
@@ -307,6 +320,7 @@ function toggleComparisonPhoto(image) {
 }
 
 
+/** Update selection buttons and preview the labeled photos. */
 function renderComparisonSelection() {
   const selected = state.comparisonPhotos;
 
@@ -349,6 +363,7 @@ function renderComparisonSelection() {
 }
 
 
+/** Update the form controls while a vision comparison is running. */
 function setComparisonPending(pending) {
   const count = state.comparisonPhotos.length;
   elements.comparisonButton.disabled = pending || count < 2;
@@ -357,6 +372,7 @@ function setComparisonPending(pending) {
 }
 
 
+/** Download the current report and show whether the download started. */
 async function saveComparison() {
   const result = state.comparisonResult;
   const button = elements.saveComparison;
@@ -383,6 +399,7 @@ async function saveComparison() {
 }
 
 
+/** Send the selected photo IDs and question, then display the vision answer. */
 async function runComparison(event) {
   event.preventDefault();
   const batchId = state.resultsBatchId;
@@ -426,6 +443,7 @@ async function runComparison(event) {
 }
 
 
+/** Show the unfiltered images for the current batch. */
 function showAllBatchImages() {
   renderResults(state.resultImages);
   if (state.resultImages.length === 0) {
@@ -436,12 +454,14 @@ function showAllBatchImages() {
 }
 
 
+/** Enable or disable the search controls during a request. */
 function setBatchSearchPending(pending) {
   elements.batchSearchButton.disabled = pending;
   elements.batchSearchQuery.disabled = pending;
 }
 
 
+/** Cancel the active search and clear its input. */
 function resetBatchSearch() {
   state.searchController?.abort();
   state.searchController = null;
@@ -450,6 +470,7 @@ function resetBatchSearch() {
 }
 
 
+/** Turn count comparisons into a phrase for the results message. */
 function describeAppleCountFilter(result) {
   if (Number.isInteger(result.apple_count_gte) && Number.isInteger(result.apple_count_lte)) {
     return `${result.apple_count_gte}–${result.apple_count_lte}`;
@@ -471,6 +492,7 @@ function describeAppleCountFilter(result) {
 }
 
 
+/** Submit a search, wait for any color jobs, and render the matching images. */
 async function runBatchSearch(event) {
   event.preventDefault();
   const batchId = state.resultsBatchId;
@@ -546,6 +568,7 @@ async function runBatchSearch(event) {
 }
 
 
+/** Build an SVG overlay from the normalized detection boxes. */
 function createDetectionOverlay(detections) {
   const svgNamespace = "http://www.w3.org/2000/svg";
   const overlay = document.createElementNS(svgNamespace, "svg");
@@ -567,11 +590,13 @@ function createDetectionOverlay(detections) {
 }
 
 
+/** Check whether an async response still belongs to the open preview. */
 function isCurrentPhotoPreview(frame) {
   return elements.photoPreview.open && frame.parentNode === elements.photoPreviewContent;
 }
 
 
+/** Fetch and draw boxes only if the requested photo is still open. */
 async function loadPhotoDetections(imageId, frame) {
   const message = elements.photoPreviewDetectionsMessage;
 
@@ -594,6 +619,7 @@ async function loadPhotoDetections(imageId, frame) {
 }
 
 
+/** Open the photo dialog and start loading the image and its detections. */
 function openPhotoPreview(image) {
   const dialog = elements.photoPreview;
   const content = elements.photoPreviewContent;
@@ -631,6 +657,7 @@ function openPhotoPreview(image) {
 }
 
 
+/** Fetch and display the images when batch processing has finished. */
 async function loadBatchResults() {
   const batch = state.batch;
   if (!batch || !RESULT_STATUSES.has(batch.status) || state.resultsBatchId === batch.id) {
@@ -658,6 +685,7 @@ async function loadBatchResults() {
 }
 
 
+/** Update the available upload, demo, and batch actions from the current state. */
 function renderControls() {
   const hasFiles = state.files.length > 0;
   const uploadFinished = hasFiles && uploadedFileCount() === state.files.length;
@@ -682,6 +710,7 @@ function renderControls() {
 }
 
 
+/** Count the selected files whose uploads have succeeded. */
 function uploadedFileCount() {
   return state.files.filter(
     (file) => state.fileStatuses.get(fileKey(file)) === "uploaded",
@@ -689,6 +718,7 @@ function uploadedFileCount() {
 }
 
 
+/** Validate newly selected files and add them to the upload list. */
 function addFiles(fileList) {
   if (state.demoLoading) {
     return;
@@ -745,6 +775,7 @@ function addFiles(fileList) {
 }
 
 
+/** Cancel current work in the browser and reset the controls for a new batch. */
 function resetWorkspace() {
   stopStatusPolling();
   resetBatchSearch();
@@ -773,6 +804,7 @@ function resetWorkspace() {
 }
 
 
+/** Open the sample batch and load its processed photos. */
 async function openDemoBatch() {
   if (state.busy || state.batch || state.files.length > 0) {
     return;
@@ -800,6 +832,7 @@ async function openDemoBatch() {
 }
 
 
+/** Create a batch, upload files in groups, then queue processing and start polling. */
 async function runUploadFlow() {
   if (state.busy || state.files.length === 0) {
     return;
@@ -865,6 +898,7 @@ async function runUploadFlow() {
 }
 
 
+/** Fetch and display the latest status of the current batch on demand. */
 async function refreshBatchStatus() {
   if (!state.batch || state.busy) {
     return;
@@ -900,6 +934,7 @@ async function refreshBatchStatus() {
 }
 
 
+/** Clear the timer used to check batch status. */
 function stopStatusPolling() {
   if (state.statusPollTimer !== null) {
     window.clearInterval(state.statusPollTimer);
@@ -908,6 +943,7 @@ function stopStatusPolling() {
 }
 
 
+/** Check batch progress regularly until processing finishes or the request fails. */
 function startStatusPolling() {
   stopStatusPolling();
 
@@ -952,6 +988,7 @@ function startStatusPolling() {
 }
 
 
+/** Refresh the API connectivity indicator on the page. */
 async function updateApiStatus() {
   try {
     await checkHealth();

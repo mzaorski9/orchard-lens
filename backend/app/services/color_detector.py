@@ -16,6 +16,7 @@ CROP_BATCH_SIZE = 8
 
 @lru_cache(maxsize=1)
 def get_clip_model():
+    """Load and cache the CPU CLIP model and its image preprocessing function."""
     import clip
 
     return clip.load("ViT-B/32", device="cpu")
@@ -23,6 +24,7 @@ def get_clip_model():
 
 @lru_cache(maxsize=1)
 def get_clip_color_vectors():
+    """Encode and cache a CLIP text vector for each supported apple color."""
     import clip
 
     model, _ = get_clip_model()
@@ -32,6 +34,7 @@ def get_clip_color_vectors():
 
 @torch.inference_mode()
 def classify_apple_colors(path: Path, detections: list[Detection]) -> dict[str, int]:
+    """Crop the detected apples, classify each crop with CLIP, and total the colors."""
     color_counts = dict.fromkeys(COLORS, 0) # { color: count }
     if not detections:
         return color_counts

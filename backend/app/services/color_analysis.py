@@ -30,6 +30,7 @@ def reserve_color_analysis(
     *,
     retry_failed: bool,
 ) -> ColorAnalysisReservation:
+    """Claim eligible photos for CLIP and report whether any color estimates are still missing."""
     statement = (
         batch_image_count_statement(batch_id, comparisons)
         .where(
@@ -66,6 +67,7 @@ def reserve_color_analysis(
 
 
 def release_color_reservation(session: Session, token: UUID) -> None:
+    """Clear the reservation when a group of color jobs cannot be queued."""
     session.execute(
         update(Image)
         .where(Image.color_analysis_token == token)
