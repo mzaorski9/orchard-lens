@@ -6,7 +6,7 @@ Orchard Lens helps you explore a batch of orchard photos. It detects apples, let
 
 1. **Upload photos.** Upload up to 100 JPEG, PNG, or WebP photos (20 MB each), or open the sample batch.
 
-   ![Orchard Lens photo upload and batch status](docs/screenshots/upload.png)
+   ![Orchard Lens photo upload and batch status](docs/screenshots/upload-annotated.png)
 
 2. **Inspect YOLO detections.** Once processing finishes, click a filename in the results to see the original photo with a box around each detected apple.
 
@@ -14,11 +14,11 @@ Orchard Lens helps you explore a batch of orchard photos. It detects apples, let
 
 3. **Filter the batch.** In the example, “Show photos with more than 30 apples and almost all red apples” narrowed 100 photos to eight.
 
-   ![Batch results showing eight matches from a count and color search](docs/screenshots/filter.png)
+   ![Batch results showing eight matches from a count and color search](docs/screenshots/filter-annotated.png)
 
 4. **Compare and save.** Select two or three photos and ask, “What differences in framing, background trees, or fallen fruit might explain why one looks more loaded?” The example photos had similar predicted counts (38, 36, and 34). The vision model pointed to fallen fruit and camera framing as possible reasons they looked different. **Save comparison** downloads the answer and original photos in one HTML file you can open offline.
 
-   ![Three selected orchard photos and the vision model’s comparison](docs/screenshots/compare.png)
+   ![Three selected orchard photos and the vision model’s comparison](docs/screenshots/compare-annotated.png)
 
 ## Run locally
 
