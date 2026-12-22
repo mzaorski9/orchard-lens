@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Upload orchard photographs and monitor their processing status."
+    />
+    <title>Orchard Lens</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="Orchard Lens home">
+          <span class="brand-mark" aria-hidden="true">OL</span>
+          <span>
+            <strong>Orchard Lens</strong>
+            <small>Batch analysis workspace</small>
+          </span>
+        </a>
+
+        <div class="api-status" aria-label="Backend connection">
+          <span id="api-status-dot" class="status-dot"></span>
+          <span id="api-status-text">Checking API</span>
+        </div>
+      </header>
+
+      <main class="page-shell">
+        <section class="hero" aria-labelledby="page-title">
+          <p class="eyebrow">Orchard image processing</p>
+          <h1 id="page-title">Upload once. Process as one batch.</h1>
+          <p class="hero-copy">
+            Select up to 100 JPEG, PNG, or WebP photographs. The app creates a batch,
+            uploads the originals, and prepares them for background analysis.
+          </p>
+        </section>
+
+        <div id="error-message" class="message message-error" role="alert" hidden></div>
+        <div id="success-message" class="message message-success" aria-live="polite" hidden></div>
+
+        <div class="workspace-grid">
+          <section class="panel upload-panel" aria-labelledby="upload-title">
+            <div class="panel-heading">
+              <div>
+                <p class="step-label">Step 1</p>
+                <h2 id="upload-title">Choose orchard images</h2>
+              </div>
+              <span id="file-count" class="count-badge">0 / 100</span>
+            </div>
+
+            <label id="drop-zone" class="drop-zone" for="file-input">
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <strong>Drop JPEG, PNG, or WebP files here</strong>
+              <span>or select them from your computer</span>
+              <span class="file-limit">Maximum 20 MB per image</span>
+              <input
+                id="file-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+              />
+            </label>
+            <div class="upload-separator">or</div>
+            <button id="demo-button" class="button button-secondary demo-button" type="button">
+              Try sample photos
+            </button>
+
+            <hr class="selected-files-divider" />
+            <div class="file-list-heading">
+              <h3>Selected files</h3>
+              <button id="clear-button" class="button button-text" type="button">
+                Clear
+              </button>
+            </div>
+
+            <ul id="file-list" class="file-list" aria-live="polite">
+              <li class="empty-state">No images selected yet.</li>
+            </ul>
+
+            <div class="upload-progress" aria-live="polite">
+              <div class="progress-heading">
+                <span id="progress-label">Waiting for files</span>
+                <span id="progress-value">0%</span>
+              </div>
+              <div
+                id="progress-track"
+                class="progress-track"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <span id="progress-bar" class="progress-bar"></span>
+              </div>
+              <p id="upload-processing" class="upload-processing" hidden>Processing images…</p>
+            </div>
+
+            <button id="upload-button" class="button button-primary" type="button" disabled>
+              Create batch and upload
+            </button>
+          </section>
+
+          <section class="panel batch-panel" aria-labelledby="batch-title">
+            <div class="panel-heading">
+              <div>
+                <p class="step-label">Step 2</p>
+                <h2 id="batch-title">Batch status</h2>
+              </div>
+              <span id="batch-status" class="status-badge">Not created</span>
+            </div>
+
+            <dl class="batch-details">
+              <div>
+                <dt>Batch ID</dt>
+                <dd id="batch-id">—</dd>
+              </div>
+              <div>
+                <dt>Total images</dt>
+                <dd id="total-images">0</dd>
+              </div>
+              <div>
+                <dt>Processed</dt>
+                <dd id="processed-images">0</dd>
+              </div>
+              <div>
+                <dt>Failed</dt>
+                <dd id="failed-images">0</dd>
+              </div>
+            </dl>
+
+            <ol class="process-steps" aria-label="Batch processing stages">
+              <li id="stage-created">
+                <span class="stage-marker">1</span>
+                <span>
+                  <strong>Batch created</strong>
+                  <small>The API reserves a batch ID.</small>
+                </span>
+              </li>
+              <li id="stage-uploaded">
+                <span class="stage-marker">2</span>
+                <span>
+                  <strong>Originals uploaded</strong>
+                  <small>Validated images are stored on disk.</small>
+                </span>
+              </li>
+              <li id="stage-queued">
+                <span class="stage-marker">3</span>
+                <span>
+                  <strong>Ready for workers</strong>
+                  <small>Celery runs YOLO and stores every detection.</small>
+                </span>
+              </li>
+            </ol>
+
+            <div class="batch-actions">
+              <button id="refresh-button" class="button button-secondary" type="button" disabled>
+                Refresh status
+              </button>
+              <button id="new-batch-button" class="button button-text" type="button">
+                Start new batch
+              </button>
+            </div>
+
+            <p class="current-limit">
+              Status refreshes automatically while workers process the batch.
+            </p>
+          </section>
+        </div>
+
+        <section id="results-panel" class="panel results-panel" aria-labelledby="results-title" hidden>
+          <h2 id="results-title" tabindex="-1">Batch results</h2>
+          <p id="demo-attribution" class="results-message demo-attribution" hidden>
+            Sample photos from <a href="https://hdl.handle.net/11299/206575">MinneApple</a>
+            by Nicolai Häni, Pravakar Roy, and Volkan Isler.
+            <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/us/">CC BY-NC-SA 3.0 US</a>.
+          </p>
+
+          <form id="batch-search-form" class="batch-search-form" hidden>
+            <label for="batch-search-query">Filter batch: </label>
+            <input
+              id="batch-search-query"
+              type="search"
+              name="query"
+              maxlength="500"
+              placeholder="Show photos with more than 30 apples, mostly red"
+              required
+            />
+            <button id="batch-search-button" class="button button-secondary" type="submit">Search</button>
+            <button id="batch-search-reset" class="button button-text" type="button">Show all</button>
+          </form>
+          <p id="results-message" class="results-message" role="status"></p>
+          <section id="comparison-panel" class="comparison-panel" aria-labelledby="comparison-title" hidden>
+            <h3 id="comparison-title">Compare photos</h3>
+            <p id="comparison-selection" class="results-message" role="status"></p>
+            <div id="comparison-photos" class="comparison-photos"></div>
+            <form id="comparison-form" class="batch-search-form" hidden>
+              <label for="comparison-question">Comparison question (optional)</label>
+              <input
+                id="comparison-question"
+                name="question"
+                type="text"
+                maxlength="500"
+                placeholder="Which photo shows tighter apple clusters?"
+              />
+              <button id="comparison-button" class="button button-primary comparison-button" type="submit" disabled>
+                Compare
+              </button>
+            </form>
+            <p id="comparison-message" class="results-message" role="status" hidden></p>
+            <div id="comparison-answer" class="comparison-answer" role="status" hidden></div>
+            <button id="save-comparison" class="button button-secondary" type="button" hidden>
+              Save comparison
+            </button>
+          </section>
+          <table id="results-table" class="results-table" aria-labelledby="results-title" hidden>
+            <thead>
+              <tr>
+                <th id="comparison-column" scope="col" hidden>Compare</th>
+                <th scope="col">Filename</th>
+                <th scope="col">Status</th>
+                <th scope="col">Predicted apples</th>
+              </tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </section>
+      </main>
+
+      <dialog id="photo-preview" class="photo-preview" aria-labelledby="photo-preview-title">
+        <div class="photo-preview-header">
+          <h2 id="photo-preview-title"></h2>
+          <form method="dialog">
+            <button class="button button-secondary" type="submit" autofocus>Close</button>
+          </form>
+        </div>
+        <p id="photo-preview-message" class="results-message" role="status"></p>
+        <div id="photo-preview-content"></div>
+        <p id="photo-preview-detections-message" class="results-message" role="status" hidden></p>
+      </dialog>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
