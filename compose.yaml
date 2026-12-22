@@ -1,0 +1,113 @@
+x-backend: &backend
+  image: orchard-lens-backend:local
+  build:
+    context: ./backend
+  environment: &backend-environment
+    DATABASE_URL: postgresql+psycopg://orchard:${ORCHARD_DB_PASSWORD:-orchard_local}@db:5432/orchard_lens
+    REDIS_URL: redis://redis:6379/0
+    MODEL_PATH: /app/models/best.pt
+    UPLOAD_DIRECTORY: /app/data/uploads
+    OMP_NUM_THREADS: ${ORCHARD_TORCH_THREADS:-2}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: orchard_lens
+      POSTGRES_USER: orchard
+      POSTGRES_PASSWORD: ${ORCHARD_DB_PASSWORD:-orchard_local}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "orchard", "-d", "orchard_lens"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    environment:
+      <<: *backend-environment
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_SEARCH_MODEL: ${GROQ_SEARCH_MODEL:-openai/gpt-oss-20b}
+      GROQ_VISION_MODEL: ${GROQ_VISION_MODEL:-qwen/qwen3.8-27b}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/data/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.worker.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=1"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/data/uploads
+      - clip-cache:/home/orchard/.cache/clip
+      - type: bind
+        source: ${ORCHARD_MODEL_FILE:-./models/best.pt}
+        target: /app/models/best.pt
+        read_only: true
+        bind:
+          create_host_path: false
+
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ORCHARD_PORT:-8080}:8080"
+
+  demo:
+    <<: *backend
+    profiles: ["demo"] # profile means that we need to explicitly run docker compose --profile demo up --build 
+    command: ["python", "-m", "app.seed_demo"]
+    depends_on:
+      worker:
+        condition: service_started
+    volumes:
+      - uploads:/app/data/uploads
+      - type: bind
+        source: ${ORCHARD_DEMO_IMAGES_DIR:-./data/extracted/detection/test/images}
+        target: /app/data/extracted/detection/test/images
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  postgres-data:
+  redis-data:
+  uploads:
+  clip-cache:
