@@ -4,15 +4,19 @@ Orchard Lens helps you explore a batch of orchard photos. It detects apples, let
 
 ## Example workflow
 
-1. **Upload and detect.** Upload up to 100 JPEG, PNG, or WebP photos (20 MB each), or open the sample batch. Click a filename in the results to inspect its detection boxes.
+1. **Upload photos.** Upload up to 100 JPEG, PNG, or WebP photos (20 MB each), or open the sample batch.
 
    ![Orchard Lens photo upload and batch status](docs/screenshots/upload.png)
 
-2. **Filter the batch.** In the example, “Show photos with more than 30 apples and almost all red apples” narrowed 100 photos to eight.
+2. **Inspect YOLO detections.** Once processing finishes, click a filename in the results to see the original photo with a box around each detected apple.
+
+   ![Orchard photo preview with YOLO detection boxes around apples](docs/screenshots/yolo.png)
+
+3. **Filter the batch.** In the example, “Show photos with more than 30 apples and almost all red apples” narrowed 100 photos to eight.
 
    ![Batch results showing eight matches from a count and color search](docs/screenshots/filter.png)
 
-3. **Compare and save.** Select two or three photos and ask, “What differences in framing, background trees, or fallen fruit might explain why one looks more loaded?” The example photos had similar predicted counts (38, 36, and 34). The vision model pointed to fallen fruit and camera framing as possible reasons they looked different. **Save comparison** downloads the answer and original photos in one HTML file you can open offline.
+4. **Compare and save.** Select two or three photos and ask, “What differences in framing, background trees, or fallen fruit might explain why one looks more loaded?” The example photos had similar predicted counts (38, 36, and 34). The vision model pointed to fallen fruit and camera framing as possible reasons they looked different. **Save comparison** downloads the answer and original photos in one HTML file you can open offline.
 
    ![Three selected orchard photos and the vision model’s comparison](docs/screenshots/compare.png)
 
